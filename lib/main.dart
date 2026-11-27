@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'array_field.dart';
 import 'field_painter.dart';
 import 'physics.dart';
+import 'telemetry.dart';
 
 void main() => runApp(const SonicLevitationApp());
 
@@ -49,6 +50,7 @@ class _SimulatorHomeState extends State<SimulatorHome>
   int _nodeIndex = 4;
   List<double> _amplitudes = List.filled(19, 0.8);
   List<double> _phases = List.generate(19, (i) => (i * 20.0) % 360.0);
+  String _telemetryText = '';
 
   @override
   void initState() {
@@ -149,6 +151,8 @@ class _SimulatorHomeState extends State<SimulatorHome>
               _resultsCard(result, arrayField),
               const SizedBox(height: 16),
               _channelsCard(result),
+              const SizedBox(height: 16),
+              _telemetryCard(),
               const SizedBox(height: 16),
               _exportCard(config),
             ],
@@ -478,6 +482,106 @@ class _SimulatorHomeState extends State<SimulatorHome>
             onChanged: (v) => setState(() => _phases[i] = v),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _telemetryCard() {
+    final t = parseTelemetry(_telemetryText);
+
+    late final Color statusColor;
+    late final IconData statusIcon;
+    late final String statusText;
+
+    if (!t.valid || (t.reason != null && !t.isAcknowledgement)) {
+      statusColor = const Color(0xFF7F1D1D);
+      statusIcon = Icons.warning_amber;
+      statusText = describeReason(t.reason);
+    } else if (t.ok || t.isAcknowledgement) {
+      statusColor = const Color(0xFF14532D);
+      statusIcon = Icons.check_circle;
+      statusText = t.isAcknowledgement
+          ? 'Command accepted: ${t.calibration}'
+          : (t.testChannel != null && t.testChannel! >= 0
+              ? 'Test channel ${t.testChannel! + 1} active'
+              : 'Array enabled · interlock closed');
+    } else {
+      statusColor = const Color(0xFF854D0E);
+      statusIcon = Icons.pause_circle;
+      statusText = 'Array disabled (no rejection reason reported)';
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Firmware telemetry',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 4),
+            const Text(
+              'Paste a line from the Teensy serial monitor to check the live rig state.',
+              style: TextStyle(fontSize: 12, color: Colors.white60),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              maxLines: 3,
+              minLines: 1,
+              onChanged: (v) => setState(() => _telemetryText = v),
+              decoration: const InputDecoration(
+                labelText: 'Serial output',
+                hintText: '{"enabled":1,"carrier":40000,"interlock":1}',
+                border: OutlineInputBorder(),
+              ),
+              style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: statusColor,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                children: [
+                  Icon(statusIcon, size: 22),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      statusText,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (t.valid && !t.isAcknowledgement) ...[
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  if (t.carrierHz != null)
+                    _metric('Carrier', _fmtFreq(t.carrierHz!)),
+                  if (t.channels != null)
+                    _metric('Channels', '${t.channels}'),
+                  if (t.interlock != null)
+                    _metric('Interlock', t.interlock! ? 'closed' : 'OPEN'),
+                  if (t.gapErrMm != null)
+                    _metric('Gap error', '${t.gapErrMm!.toStringAsFixed(3)} mm'),
+                  if (t.testChannel != null)
+                    _metric(
+                      'Test channel',
+                      t.testChannel! >= 0 ? '${t.testChannel! + 1}' : 'off',
+                    ),
+                  if (t.calibration != null)
+                    _metric('Calibration', t.calibration!),
+                ],
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

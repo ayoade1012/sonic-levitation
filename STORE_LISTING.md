@@ -23,17 +23,18 @@ Reuse this copy verbatim where the character limits allow.
 > • Auto-focus phases to trap the object, or tune each channel by hand
 > • Live safety verdict: 140 dB warning and the 194 dB air-pressure ceiling
 > • Copy a JSON hardware config for a Teensy / FPGA controller
+> • Paste firmware telemetry to check interlock, gap error and array state
 >
 > The honest verdict is part of the app: light beads work at ~40 kHz, a 10 cm
 > rock needs ~185 dB, and a mountain would need ~225 dB and is impossible.
 >
 > By Sharp Studio. No ads, no tracking, no account. Works offline.
 
-## What's new — v1.1.0
+## What's new — v1.3.0
 
-> Adds the solved pressure-field heatmap (19 emitters plus reflector images),
-> auto-focus phase solver, focus metrics, and the `sonic-levitation/v2` JSON
-> schema with emitter coordinates. `v1.0.0` was the first release.
+> Adds a firmware telemetry panel, Partner Center submission package and a
+> hosted privacy policy. Earlier builds added encoder gap verification,
+> EEPROM phase calibration, the pressure-field solver and auto-focus phases.
 
 ## Screenshots
 

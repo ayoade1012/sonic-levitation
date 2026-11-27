@@ -35,6 +35,10 @@ controllers of a 19-channel ultrasonic array, not as the levitation sources.
   ceiling.
 - **Hardware export** — copy JSON with carrier, wavelength, gap, node position,
   object, SPL, and all 19 channel phases for a Teensy/FPGA controller.
+- **Firmware telemetry panel** — paste a serial line to see interlock state,
+  gap error, active channel and any rejection reason.
+- **Partner Center package** — listing fields, privacy URL and submission
+  checklist in `store_assets/partner_center/`.
 
 ## Screenshots
 
