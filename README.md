@@ -1,8 +1,10 @@
 # Sonic Levitation
 
 **An official Sharp Studio app.** Brand direction: [`BRAND.md`](BRAND.md) ·
-Store deployment plan: [`STORE.md`](STORE.md) · Privacy policy:
-[`PRIVACY.md`](PRIVACY.md) · Concept & physics: [`concept/`](concept/)
+Store deployment plan: [`STORE.md`](STORE.md) · Store copy:
+[`STORE_LISTING.md`](STORE_LISTING.md) · Social: [`SOCIAL.md`](SOCIAL.md) ·
+Privacy policy: [`PRIVACY.md`](PRIVACY.md) · Concept & physics:
+[`concept/`](concept/) · Hardware bridge: [`firmware/`](firmware/)
 
 **Try the web demo:** https://ayoade1012.github.io/sonic-levitation/
 
@@ -27,10 +29,18 @@ controllers of a 19-channel ultrasonic array, not as the levitation sources.
   selected node.
 - **Top-down 90° arc** with 13 drums + 6 trumpets; per-channel amplitude and
   phase controls.
+- **Solved pressure-field heatmap** from 19 emitters plus rigid-reflector image
+  sources, with **Auto-focus phases** (time-reversal focusing) and focus metrics.
 - **Safety banner** when the required SPL passes 140 dB or the 194 dB air
   ceiling.
 - **Hardware export** — copy JSON with carrier, wavelength, gap, node position,
   object, SPL, and all 19 channel phases for a Teensy/FPGA controller.
+
+## Screenshots
+
+![Standing wave, arc and solved pressure field](store_assets/screenshot-1.jpg)
+
+![Computed design, channel controls and JSON export](store_assets/screenshot-2.jpg)
 
 ## Platforms
 
@@ -53,9 +63,11 @@ flutter build web --release --base-href /sonic-levitation/
 |---|---|
 | `lib/main.dart` | UI, state, 19-channel controls, JSON export |
 | `lib/physics.dart` | Wavelength, gap, nodes, required SPL, feasibility |
-| `lib/field_painter.dart` | Standing-wave and 90° arc painters |
+| `lib/array_field.dart` | Multi-emitter field solver and phase-focus solver |
+| `lib/field_painter.dart` | Standing-wave, arc and pressure-field painters |
 | `test/widget_test.dart` | Smoke test |
 | `.github/workflows/` | Pages, APK, MSIX and AAB workflows |
+| `firmware/` | Teensy 4.1 controller, protocol v2 and bench BOM |
 | `concept/` | Original concept brief, calculations, research, hardware bridge |
 
 ## License

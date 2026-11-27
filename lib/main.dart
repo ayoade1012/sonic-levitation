@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'array_field.dart';
 import 'field_painter.dart';
 import 'physics.dart';
 
@@ -85,7 +86,25 @@ class _SimulatorHomeState extends State<SimulatorHome>
       density: density,
     );
     final nodeIndex = min(_nodeIndex, result.nodes.length - 1);
-    final config = _buildConfig(result, nodeIndex, diameter, density);
+    final arcRadius = max(result.gap, result.wavelength * 8.0);
+    final emitters = buildArcEmitters(
+      radius: arcRadius,
+      amplitudes: _amplitudes,
+      phases: _phases,
+    );
+    final arrayField = computeArrayField(
+      emitters: emitters,
+      wavelength: result.wavelength,
+      arcRadius: arcRadius,
+    );
+    final config = _buildConfig(
+      result,
+      nodeIndex,
+      diameter,
+      density,
+      arcRadius,
+      arrayField,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -120,16 +139,16 @@ class _SimulatorHomeState extends State<SimulatorHome>
                       ),
                       SizedBox(
                         width: cardWidth,
-                        child: _visualCard(result, nodeIndex),
+                        child: _visualCard(result, nodeIndex, arrayField, emitters),
                       ),
                     ],
                   );
                 },
               ),
               const SizedBox(height: 16),
-              _resultsCard(result),
+              _resultsCard(result, arrayField),
               const SizedBox(height: 16),
-              _channelsCard(),
+              _channelsCard(result),
               const SizedBox(height: 16),
               _exportCard(config),
             ],
@@ -257,7 +276,12 @@ class _SimulatorHomeState extends State<SimulatorHome>
 
   int nodeIndexSafe(LevitationResult r) => min(_nodeIndex, r.nodes.length - 1);
 
-  Widget _visualCard(LevitationResult r, int nodeIndex) {
+  Widget _visualCard(
+    LevitationResult r,
+    int nodeIndex,
+    ArrayFieldResult field,
+    List<ArrayEmitter> emitters,
+  ) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -293,6 +317,21 @@ class _SimulatorHomeState extends State<SimulatorHome>
                     ),
                   ),
                 ),
+                const SizedBox(height: 12),
+                const Text('Solved pressure field (top view)',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                Text(
+                  '19 direct sources + rigid-reflector images · focus ${field.focusDb.toStringAsFixed(1)} dB',
+                  style: const TextStyle(fontSize: 12, color: Colors.white60),
+                ),
+                const SizedBox(height: 8),
+                AspectRatio(
+                  aspectRatio: 1.6,
+                  child: CustomPaint(
+                    painter: ArrayFieldPainter(field: field, emitters: emitters),
+                  ),
+                ),
               ],
             );
           },
@@ -301,7 +340,7 @@ class _SimulatorHomeState extends State<SimulatorHome>
     );
   }
 
-  Widget _resultsCard(LevitationResult r) {
+  Widget _resultsCard(LevitationResult r, ArrayFieldResult field) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -324,6 +363,8 @@ class _SimulatorHomeState extends State<SimulatorHome>
                 _metric('Max object at 194 dB', _fmtLength(r.maxDiameterAtLimit)),
                 _metric('Fits node', r.fitsNode ? 'yes' : 'no'),
                 _metric('Within air limit', r.withinSplLimit ? 'yes' : 'no'),
+                _metric('Focus vs mean field', '${field.focusDb.toStringAsFixed(1)} dB'),
+                _metric('Focus vs peak', '${field.peakDb.toStringAsFixed(1)} dB'),
               ],
             ),
           ],
@@ -332,7 +373,7 @@ class _SimulatorHomeState extends State<SimulatorHome>
     );
   }
 
-  Widget _channelsCard() {
+  Widget _channelsCard(LevitationResult r) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -369,6 +410,22 @@ class _SimulatorHomeState extends State<SimulatorHome>
                     _phases = List.generate(19, (_) => rand.nextDouble() * 360);
                   }),
                   child: const Text('Random phases'),
+                ),
+                TextButton.icon(
+                  onPressed: () => setState(() {
+                    final radius = max(r.gap, r.wavelength * 8.0);
+                    final preview = buildArcEmitters(
+                      radius: radius,
+                      amplitudes: _amplitudes,
+                      phases: _phases,
+                    );
+                    _phases = solveFocusPhases(
+                      emitters: preview,
+                      wavelength: r.wavelength,
+                    );
+                  }),
+                  icon: const Icon(Icons.auto_awesome),
+                  label: const Text('Auto-focus phases'),
                 ),
               ],
             ),
@@ -474,23 +531,33 @@ class _SimulatorHomeState extends State<SimulatorHome>
     int nodeIndex,
     double diameter,
     double density,
+    double arcRadius,
+    ArrayFieldResult field,
   ) {
     final channels = <Map<String, dynamic>>[];
     for (var i = 0; i < 19; i++) {
+      final angle = (-45 + i * 5) * pi / 180.0;
       channels.add({
         'id': i < 13 ? 'D${i + 1}' : 'T${i - 12}',
         'type': i < 13 ? 'drum' : 'trumpet',
         'angle_deg': -45 + i * 5,
+        'x_m': double.parse((arcRadius * cos(angle)).toStringAsFixed(6)),
+        'y_m': double.parse((arcRadius * sin(angle)).toStringAsFixed(6)),
         'amplitude': double.parse(_amplitudes[i].toStringAsFixed(3)),
         'phase_deg': double.parse(_phases[i].toStringAsFixed(1)),
       });
     }
     final map = <String, dynamic>{
+      'schema': 'sonic-levitation/v2',
       'carrier_hz': double.parse(r.frequency.toStringAsFixed(2)),
       'wavelength_m': double.parse(r.wavelength.toStringAsFixed(6)),
       'gap_m': double.parse(r.gap.toStringAsFixed(6)),
       'resonance_n': r.n,
       'node_m': double.parse(r.nodes[nodeIndex].toStringAsFixed(6)),
+      'arc_radius_m': double.parse(arcRadius.toStringAsFixed(6)),
+      'reflector_x_m': double.parse(field.reflectorX.toStringAsFixed(6)),
+      'focus_db_vs_mean': double.parse(field.focusDb.toStringAsFixed(1)),
+      'focus_db_vs_peak': double.parse(field.peakDb.toStringAsFixed(1)),
       'object': {
         'diameter_m': double.parse(diameter.toStringAsFixed(6)),
         'density_kg_m3': double.parse(density.toStringAsFixed(1)),

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'array_field.dart';
 import 'physics.dart';
 
 class FieldPainter extends CustomPainter {
@@ -235,5 +236,104 @@ class ArcPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant ArcPainter oldDelegate) {
     return oldDelegate.amplitudes != amplitudes || oldDelegate.phases != phases;
+  }
+}
+
+/// Heatmap of the solved complex pressure field (horizontal plane).
+class ArrayFieldPainter extends CustomPainter {
+  ArrayFieldPainter({required this.field, required this.emitters});
+
+  final ArrayFieldResult field;
+  final List<ArrayEmitter> emitters;
+
+  static const _navy = Color(0xFF0B1020);
+  static const _blue = Color(0xFF1D4ED8);
+  static const _cyan = Color(0xFF4CC9F0);
+  static const _amber = Color(0xFFF9C74F);
+  static const _white = Color(0xFFFFFFFF);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cw = size.width / field.width;
+    final ch = size.height / field.height;
+
+    for (var gy = 0; gy < field.height; gy++) {
+      for (var gx = 0; gx < field.width; gx++) {
+        final v = field.values[gy * field.width + gx];
+        canvas.drawRect(
+          Rect.fromLTWH(gx * cw, gy * ch, cw + 0.6, ch + 0.6),
+          Paint()..color = _heat(v),
+        );
+      }
+    }
+
+    double px(double x) => (x + field.bounds) / (2 * field.bounds) * size.width;
+    double py(double y) => size.height - (y + field.bounds) / (2 * field.bounds) * size.height;
+
+    // Rigid reflector plane.
+    final rx = px(field.reflectorX);
+    canvas.drawRect(
+      Rect.fromLTWH(rx - 3, 0, 6, size.height),
+      Paint()..color = const Color(0xFFADB5BD).withValues(alpha: 0.85),
+    );
+
+    // Trap target at the object.
+    canvas.drawCircle(
+      Offset(px(0), py(0)),
+      8,
+      Paint()..color = const Color(0xFFFF6B6B),
+    );
+    canvas.drawCircle(
+      Offset(px(0), py(0)),
+      13,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2,
+    );
+
+    // Emitters. Filled markers show amplitude; outline marks the phase angle.
+    for (final e in emitters) {
+      final pos = Offset(px(e.x), py(e.y));
+      final base = e.isTrumpet ? _amber : _cyan;
+      canvas.drawCircle(
+        pos,
+        4.5,
+        Paint()..color = base.withValues(alpha: 0.3 + 0.7 * e.amplitude),
+      );
+      final a = e.phaseDeg * pi / 180.0;
+      canvas.drawLine(
+        pos,
+        pos + Offset(7 * cos(a), -7 * sin(a)),
+        Paint()..color = Colors.white..strokeWidth = 1.2,
+      );
+    }
+
+    final label = TextPainter(
+      text: TextSpan(
+        text: 'focus ${field.focusDb.toStringAsFixed(1)} dB vs mean  ·  '
+            '${field.peakDb.toStringAsFixed(1)} dB vs peak',
+        style: const TextStyle(color: Colors.white, fontSize: 11),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    canvas.drawRect(
+      Rect.fromLTWH(0, size.height - 20, label.width + 12, 20),
+      Paint()..color = _navy.withValues(alpha: 0.75),
+    );
+    label.paint(canvas, Offset(6, size.height - 17));
+  }
+
+  Color _heat(double t) {
+    final v = t.clamp(0.0, 1.0);
+    if (v < 0.25) return Color.lerp(_navy, _blue, v / 0.25)!;
+    if (v < 0.5) return Color.lerp(_blue, _cyan, (v - 0.25) / 0.25)!;
+    if (v < 0.75) return Color.lerp(_cyan, _amber, (v - 0.5) / 0.25)!;
+    return Color.lerp(_amber, _white, (v - 0.75) / 0.25)!;
+  }
+
+  @override
+  bool shouldRepaint(covariant ArrayFieldPainter oldDelegate) {
+    return oldDelegate.field != field || oldDelegate.emitters != emitters;
   }
 }
