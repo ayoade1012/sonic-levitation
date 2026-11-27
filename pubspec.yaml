@@ -1,0 +1,33 @@
+name: sonic_levitation
+description: "Sonic Levitation — an educational acoustic-levitation simulator and hardware-config exporter by Sharp Studio."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  msix: ^3.18.0
+
+# Microsoft Store packaging (free individual registration). Publisher values
+# must match the Partner Center account exactly.
+msix_config:
+  display_name: Sonic Levitation
+  publisher_display_name: Sharp Studio
+  identity_name: SharpStudio.SonicLevitation
+  publisher: CN=Sharp Studio
+  msix_version: 1.0.0.0
+  logo_path: web/icons/Icon-512.png
+  store: true
+
+flutter:
+  uses-material-design: true

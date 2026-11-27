@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <rect width="800" height="500" fill="#0b1020"/>
+
+  <defs>
+    <g id="drum">
+      <circle cx="580" cy="250" r="9" fill="#4cc9f0" stroke="#ffffff" stroke-width="1.2"/>
+      <circle cx="580" cy="250" r="3" fill="#0b1020"/>
+    </g>
+    <g id="trumpet">
+      <path d="M570 243 L590 250 L570 257 Z" fill="#f9c74f" stroke="#ffffff" stroke-width="1.2"/>
+    </g>
+  </defs>
+
+  <!-- 90 degree arc guide -->
+  <path d="M 527 377 A 180 180 0 0 0 527 123" fill="none" stroke="#4361ee" stroke-dasharray="7 7" stroke-width="2"/>
+
+  <!-- standing wave axis -->
+  <line x1="590" y1="250" x2="258" y2="250" stroke="#6c757d" stroke-width="1.5" stroke-dasharray="5 5"/>
+
+  <!-- reflector -->
+  <rect x="250" y="150" width="14" height="200" fill="#adb5bd" stroke="#ffffff" stroke-width="1"/>
+  <text x="205" y="140" fill="#ffffff" font-size="15" font-family="sans-serif">Rigid reflector</text>
+  <text x="205" y="158" fill="#adb5bd" font-size="12" font-family="sans-serif">pressure antinode</text>
+
+  <!-- object -->
+  <circle cx="400" cy="250" r="13" fill="#ff6b6b" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="352" y="292" fill="#ffffff" font-size="13" font-family="sans-serif">object @ pressure node</text>
+
+  <!-- 13 drums: -45 to +15 degrees -->
+  <use href="#drum" transform="rotate(-45 400 250)"/>
+  <use href="#drum" transform="rotate(-40 400 250)"/>
+  <use href="#drum" transform="rotate(-35 400 250)"/>
+  <use href="#drum" transform="rotate(-30 400 250)"/>
+  <use href="#drum" transform="rotate(-25 400 250)"/>
+  <use href="#drum" transform="rotate(-20 400 250)"/>
+  <use href="#drum" transform="rotate(-15 400 250)"/>
+  <use href="#drum" transform="rotate(-10 400 250)"/>
+  <use href="#drum" transform="rotate(-5 400 250)"/>
+  <use href="#drum" transform="rotate(0 400 250)"/>
+  <use href="#drum" transform="rotate(5 400 250)"/>
+  <use href="#drum" transform="rotate(10 400 250)"/>
+  <use href="#drum" transform="rotate(15 400 250)"/>
+
+  <!-- 6 trumpets: +20 to +45 degrees -->
+  <use href="#trumpet" transform="rotate(20 400 250)"/>
+  <use href="#trumpet" transform="rotate(25 400 250)"/>
+  <use href="#trumpet" transform="rotate(30 400 250)"/>
+  <use href="#trumpet" transform="rotate(35 400 250)"/>
+  <use href="#trumpet" transform="rotate(40 400 250)"/>
+  <use href="#trumpet" transform="rotate(45 400 250)"/>
+
+  <!-- labels -->
+  <text x="500" y="400" fill="#4cc9f0" font-size="14" font-family="sans-serif">13 drums  (−45° … +15°)</text>
+  <text x="520" y="95" fill="#f9c74f" font-size="14" font-family="sans-serif">6 trumpets  (+20° … +45°)</text>
+  <text x="300" y="230" fill="#ffffff" font-size="14" font-family="sans-serif">gap L = n · λ/2</text>
+  <text x="300" y="215" fill="#adb5bd" font-size="12" font-family="sans-serif">along emitter → reflector axis</text>
+  <text x="40" y="470" fill="#6c757d" font-size="12" font-family="sans-serif">Top view. Symbols are evenly spaced at 5° increments over a 90° arc; all emitters face the focus.</text>
+</svg>
