@@ -11,8 +11,10 @@ const double referencePressure = 20e-6; // Pa
 const double contrastFactor = 2.0 / 3.0;
 const double maxSplDb = 194.0;          // theoretical undistorted limit in air
 
+// 10^(194/20) = 5.011872336272725e9. Peak = sqrt(2) * RMS.
+// This is ~141.8 kPa, the undistorted pressure ceiling in air.
 const double maxPeakPressure =
-    referencePressure * 1.41421356237 * 1e9; // ~141 kPa at 194 dB
+    referencePressure * 1.41421356237 * 5.011872336272725e9;
 
 class ObjectPreset {
   const ObjectPreset({

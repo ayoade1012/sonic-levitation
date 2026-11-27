@@ -7,7 +7,8 @@ signal. It is a **reference implementation**, not a certified levitator.
 
 | File | Purpose |
 |---|---|
-| `src/main.ino` | Teensy 4.1 sketch: USB-serial JSON input, safety interlocks, DDS/PWM output |
+| `src/main.ino` | Teensy 4.1 sketch: USB-serial JSON input, safety interlocks, output backend switch |
+| `src/dds_backend.h` | AD9833 driver: 28-bit frequency + 12-bit phase per channel |
 | `PROTOCOL.md` | The `sonic-levitation/v2` JSON schema the app exports |
 | `BOM.md` | Bill of materials for a TinyLev-style bench rig |
 
@@ -22,11 +23,17 @@ signal. It is a **reference implementation**, not a certified levitator.
 
 ## Wire it
 
-- Each channel gets one GPIO from `PIN[]` in `main.ino` through a MOSFET gate
-  driver to its ultrasonic transducer.
-- `ENCLOSURE_PIN` (default 22) uses `INPUT_PULLUP` with a normally-closed switch
-  to ground: enclosure **closed = LOW = safe**. Output is disabled when open.
-- `INTERLOCK_LED` (default 23) lights when the array is enabled.
+- Default build uses **19 AD9833 modules** on SPI. Chip-select pins are listed
+  in `DDS_CS[]`; SPI pins are 11/12/13 on Teensy 4.1. Each AD9833 output goes
+  through a MOSFET gate driver to its transducer.
+- Amplitude is gate-only (`> 0.01` = on). Add an SPI digital potentiometer on
+  each VOUT if you need true amplitude control.
+- `ENCLOSURE_PIN` (27) uses `INPUT_PULLUP` with a normally-closed switch to
+  ground: enclosure **closed = LOW = safe**. Output is disabled when open.
+- `INTERLOCK_LED` (28) lights when the array is enabled.
+
+Set `#define USE_DDS 0` in `main.ino` to use the prototype GPIO square-wave
+backend instead (no SPI wiring, ~14° phase resolution).
 
 ## Safety (non-negotiable)
 
@@ -39,15 +46,13 @@ signal. It is a **reference implementation**, not a certified levitator.
 
 ## Two output backends
 
-`main.ino` ships with a **prototype PWM backend**: a 1 MHz `IntervalTimer`
-drives 19 phase-accumulator square waves directly from GPIO. At 40 kHz this
-gives ~14° phase resolution — enough to see focusing, not enough for a sharp
-trap.
-
-For a real trap, replace `writeChannel()` with the AD9833 DDS register sequence
-documented in the sketch comments. That gives <1° phase resolution and proper
-amplitude control, at the cost of 19 SPI devices (or a DDS IC with many
-channels, e.g. AD9106).
+- **DDS (default, `USE_DDS 1`)** — 19 AD9833 modules on SPI, each with a 28-bit
+  frequency word and 12-bit phase register. Phase resolution at 40 kHz is
+  360/4096 ≈ 0.088°, driven from the same 25 MHz reference clock, so channels
+  stay phase-locked. This is the backend for a real trap.
+- **Prototype PWM (`USE_DDS 0`)** — a 1 MHz `IntervalTimer` runs 19
+  phase-accumulator square waves from GPIO. ~14° phase resolution and
+  gate-only amplitude; fine for visualising, not for a tight trap.
 
 ## First test
 

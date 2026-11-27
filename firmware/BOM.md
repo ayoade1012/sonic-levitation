@@ -7,7 +7,7 @@ Based on the TinyLev/TeensyLev lineage referenced in `concept/RESEARCH_AND_TOOLI
 | 1 | Teensy 4.1 | PJRC | Controller, USB serial, timer | 32 |
 | 19 | 40 kHz ultrasonic transducer | T40-16 / NU40C16T | Emitters | 20–40 |
 | 19 | MOSFET gate driver | TC4427A / MIC4427 | Drive transducers from 3.3 V logic | 20 |
-| 19 | (Optional) DDS module | AD9833 breakout | <1° phase resolution — recommended for real traps | 190 |
+| 19 | DDS module | AD9833 breakout (25 MHz) | Phase-locked channels, 0.088° resolution — required by default firmware | 190 |
 | 1 | Reflector + micrometer stage | aluminium plate + 0.01 mm stage | `L = n·λ/2` alignment | 40–80 |
 | 1 | SPL microphone | ICS-43434 breakout or calibrated SLM | Node verification | 15–100 |
 | 1 | Enclosure + interlock switch | acrylic box + NC microswitch | Safety | 30 |
