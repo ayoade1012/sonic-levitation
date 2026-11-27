@@ -6,7 +6,7 @@
 | Publisher display name | Sharp Studio |
 | Package identity name | SharpStudio.SonicLevitation |
 | Publisher CN | CN=Sharp Studio |
-| Package version | 1.2.0.0 |
+| Package version | 1.3.0.0 |
 | Primary category | Education |
 | Subcategory | Science |
 | Pricing | Free |
@@ -50,13 +50,13 @@ impossible.
 By Sharp Studio. No ads, no tracking, no account. Works offline.
 ```
 
-## What's new (v1.2.0)
+## What's new (v1.3.0)
 
 ```
-Adds reflector encoder gap verification, EEPROM phase calibration, a
-calibration command template, and a firmware telemetry panel. Earlier builds
-added the pressure-field solver, auto-focus phases and the feather-to-mountain
-physics model.
+Adds an in-app firmware telemetry panel, a Microsoft Partner Center submission
+package and a hosted privacy policy. Earlier builds added encoder gap
+verification, EEPROM phase calibration, the pressure-field solver and
+auto-focus phases.
 ```
 
 ## Privacy questionnaire answers

@@ -31,7 +31,7 @@ From `pubspec.yaml` → `msix_config`:
 | Publisher display name | `Sharp Studio` |
 | Package identity name | `SharpStudio.SonicLevitation` |
 | Publisher | `CN=Sharp Studio` |
-| Version | `1.2.0.0` |
+| Version | `1.3.0.0` |
 
 The `publisher` string must match your Partner Center account's publisher ID
 **exactly**, including spaces and case. If your account shows a different CN,
@@ -51,9 +51,9 @@ Copy the short description, full description and "what's new" text from
 | Support URL | https://github.com/ayoade1012/sonic-levitation/issues |
 | Homepage URL | https://ayoade1012.github.io/sonic-levitation/ |
 
-Minimum screenshot size is 1280×720; the current captures are 1000×700. If
-Partner Center rejects them, open the web demo at 1280×720 (or larger) and
-recapture, or upscale without cropping important content.
+Both screenshots are 1280×720 JPEGs captured from the live web demo, meeting
+the Partner Center minimum. If you recapture later, keep this size and avoid
+cropping the controls or export card.
 
 ## 4. Age rating and category
 
