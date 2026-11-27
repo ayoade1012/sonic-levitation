@@ -130,7 +130,8 @@ void main() {
 
       expect(field.values.length, 32 * 32);
       for (final v in field.values) {
-        expect(v, inClosedInterval(0.0, 1.0));
+        expect(v, greaterThanOrEqualTo(0.0));
+        expect(v, lessThanOrEqualTo(1.0));
       }
       expect(field.focusDb.isFinite, isTrue);
       expect(field.peakDb, lessThanOrEqualTo(0.0));
