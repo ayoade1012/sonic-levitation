@@ -30,11 +30,11 @@ Reuse this copy verbatim where the character limits allow.
 >
 > By Sharp Studio. No ads, no tracking, no account. Works offline.
 
-## What's new — v1.3.0
+## What's new — v1.3.1
 
-> Adds a firmware telemetry panel, Partner Center submission package and a
-> hosted privacy policy. Earlier builds added encoder gap verification,
-> EEPROM phase calibration, the pressure-field solver and auto-focus phases.
+> Adds branded app icons, a 1024×500 feature graphic, a Google Play submission
+> package and signed-AAB CI checks. Earlier builds added firmware telemetry,
+> encoder gap verification, EEPROM phase calibration and the field solver.
 
 ## Screenshots
 

@@ -31,7 +31,7 @@ From `pubspec.yaml` → `msix_config`:
 | Publisher display name | `Sharp Studio` |
 | Package identity name | `SharpStudio.SonicLevitation` |
 | Publisher | `CN=Sharp Studio` |
-| Version | `1.3.0.0` |
+| Version | `1.3.1.0` |
 
 The `publisher` string must match your Partner Center account's publisher ID
 **exactly**, including spaces and case. If your account shows a different CN,

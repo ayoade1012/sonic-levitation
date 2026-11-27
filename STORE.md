@@ -11,7 +11,7 @@ Package ID: `com.sharpstudio.sonic_levitation` (final — do not change after fi
 | **Web PWA** | $0 | **LIVE** — primary share link |
 | **GitHub Releases APK** | $0 | **LIVE** — Android sideload + auto-update via Obtainium |
 | **Microsoft Store** | $0 (new individual flow) | Ready — needs your account + MSIX |
-| Google Play | $25 one-time | Parked until funds allow |
+| Google Play | $25 one-time | Ready — needs account + upload-key secrets |
 | Apple App Store | $99/year | Parked until funds allow |
 
 Nothing here requires money. The paid stores can be revisited later without
@@ -44,7 +44,9 @@ Run the `Microsoft Store MSIX` workflow manually. It builds with
 Center. The publisher string `CN=Sharp Studio` must match your developer
 account exactly.
 
-## Route 4 — Google Play (parked)
+## Route 4 — Google Play (ready)
+
+Submission package: [`store_assets/google_play/`](store_assets/google_play/).
 
 `play-aab.yml` is manual until these repository secrets exist:
 
@@ -54,7 +56,8 @@ account exactly.
 - `ANDROID_UPLOAD_KEY_PASSWORD`
 
 Generate a signed upload keystore once and keep a backup — Google Play requires
-the same key for all future updates.
+the same key for all future updates. Full steps, listing text, assets and
+questionnaire answers are in [`store_assets/google_play/`](store_assets/google_play/).
 
 ## Why no open-source store
 

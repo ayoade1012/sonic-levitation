@@ -33,16 +33,35 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
-      - name: Decode upload keystore
+      - name: Verify signing secrets
         run: |
-          if [ -z "$KEYSTORE_B64" ]; then
-            echo "::error::ANDROID_UPLOAD_KEYSTORE_B64 secret is not set. See STORE.md."
+          missing=0
+          for name in KEYSTORE_B64 ANDROID_UPLOAD_STORE_PASSWORD \
+                      ANDROID_UPLOAD_KEY_ALIAS ANDROID_UPLOAD_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is empty. See store_assets/google_play/SUBMISSION.md."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "::notice::No AAB was built. Configure all four secrets, then re-run."
             exit 1
           fi
+          echo "All four upload-key secrets are present."
+      - name: Decode upload keystore
+        run: |
           echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          if ! keytool -list -keystore "$RUNNER_TEMP/upload.jks" \
+              -storepass "$ANDROID_UPLOAD_STORE_PASSWORD" >/dev/null 2>&1; then
+            echo "::error::Keystore could not be read. Check the base64 and store password secrets."
+            exit 1
+          fi
           echo "ANDROID_UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
       - run: flutter build appbundle --release
+      - name: Check bundle
+        run: sha256sum build/app/outputs/bundle/release/app-release.aab
       - uses: actions/upload-artifact@v4
         with:
           name: app-release-aab
           path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 30
