@@ -57,16 +57,33 @@ newline and ignores whitespace).
 | `channels[].amplitude` | number | Clamped to 0..1 |
 | `channels[].phase_deg` | number | Wrapped to 0..360 |
 
+## Text commands (firmware ← operator)
+
+These are sent as plain lines in the serial monitor instead of JSON.
+
+| Command | Effect |
+|---|---|
+| `CAL?` | Prints the stored 19 phase offsets |
+| `CAL:[0,1,...]` | Stores phase offsets in EEPROM (see `CALIBRATION.md`) |
+| `TEST:n` | Drives only channel `n` (0–18); `TEST:-1` restores all channels |
+| `ENC:scale:offset:tolerance` | Configures the reflector encoder in metres per ADC unit; negative tolerance disables the check |
+
 ## Telemetry (firmware → app)
 
 One line per accepted frame:
 
 ```json
-{"enabled":1,"carrier":40000.0,"channels":19,"interlock":1}
+{"enabled":1,"carrier":40000.0,"channels":19,"interlock":1,
+ "gap_err_mm":0.042,"test":-1}
 ```
 
-and one line per rejected frame:
+Rejections:
 
 ```json
 {"enabled":0,"reason":"safety_gate","interlock":1}
+{"enabled":0,"reason":"gap_mismatch","interlock":1}
+{"enabled":0,"reason":"watchdog","interlock":1}
 ```
+
+`gap_err_mm` is measured minus expected, in millimetres; it is 0 when the
+encoder check is disabled.

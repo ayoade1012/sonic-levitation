@@ -9,7 +9,8 @@ signal. It is a **reference implementation**, not a certified levitator.
 |---|---|
 | `src/main.ino` | Teensy 4.1 sketch: USB-serial JSON input, safety interlocks, output backend switch |
 | `src/dds_backend.h` | AD9833 driver: 28-bit frequency + 12-bit phase per channel |
-| `PROTOCOL.md` | The `sonic-levitation/v2` JSON schema the app exports |
+| `PROTOCOL.md` | The `sonic-levitation/v2` JSON schema plus text commands |
+| `CALIBRATION.md` | Encoder setup, per-channel phase calibration, commissioning checks |
 | `BOM.md` | Bill of materials for a TinyLev-style bench rig |
 
 ## Install

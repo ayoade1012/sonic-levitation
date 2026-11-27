@@ -504,6 +504,12 @@ class _SimulatorHomeState extends State<SimulatorHome>
                   icon: const Icon(Icons.copy),
                   label: const Text('Copy JSON'),
                 ),
+                TextButton.icon(
+                  onPressed: () =>
+                      _copy('CAL:[${List.filled(19, '0.0').join(',')}]'),
+                  icon: const Icon(Icons.tune),
+                  label: const Text('Copy CAL template'),
+                ),
               ],
             ),
             const SizedBox(height: 10),
