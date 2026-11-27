@@ -29,11 +29,11 @@ Reuse this copy verbatim where the character limits allow.
 >
 > By Sharp Studio. No ads, no tracking, no account. Works offline.
 
-## What's new — v1.0.0
+## What's new — v1.1.0
 
-> First release: feather-to-mountain simulator, 19-channel arc with per-channel
-> amplitude and phase, standing-wave and pressure-field views, JSON hardware
-> export, and a 40 kHz reference design.
+> Adds the solved pressure-field heatmap (19 emitters plus reflector images),
+> auto-focus phase solver, focus metrics, and the `sonic-levitation/v2` JSON
+> schema with emitter coordinates. `v1.0.0` was the first release.
 
 ## Screenshots
 
